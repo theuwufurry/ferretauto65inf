@@ -60,4 +60,4 @@ docs/                    FB1 fix, shopping list, images
   is shared for personal use with credit. Ask heiso before redistributing or selling.
 - **TinyUSB**: MIT license (`firmware/lib/tinyusb/LICENSE`).
 - **STM32 HAL / CMSIS**: ST BSD-3-Clause / Apache-2.0 (`firmware/lib/Drivers/*/LICENSE.txt`).
-- Art and the name "ferret auto 65 inf": Theuwufurry.
+- Art and the name "ferret auto 65 inf": Theuwufurry all rights reserived.
