@@ -17,28 +17,30 @@ Build each with `make`. They use `../../../../firmware/lib`.
 | Part | Qty | Where |
 |---|---|---|
 | Black Pill STM32F411CEU6, 25 MHz | 1 | right half, in a printed pod |
-| Magnetic pogo pair, 2.54 mm, 8-pin | 1 | male on the cable end, female in the right pod |
+| Magnetic pogo pair, 2.54 mm, **6-pin** | 1 | male on the cable end, female in the right pod |
 | AMS1117-3.3 module | 1 | right pod: powers the right sensors and muxes |
 | Resettable fuse (PTC), **0.75 A hold**, radial (e.g. RXEF075) | 1 | left end, in series with 5 V |
-| Resistor 330 Ω | 3 | left end, in series with SCK, MOSI, MISO |
+| Resistor 330 Ω (220–470 OK) | 3 | left end, in series with SCK, MOSI, MISO |
+| Resistor **1 kΩ** (1–2.2 k OK) | 3 | right end, in series with SCK, MOSI, MISO, next to the right Black Pill |
 | Electrolytic cap 47–100 µF, ≥10 V, **≤5 mm diameter** | 1 | left, 5 V to GND, laid flat (only about 5 mm under the PCB) |
 | Stranded multi-core cable | ~30 cm | left board to the pogo male |
 | Solid wire (24–26 AWG) | ~20 cm | the 5 V run along the top edge of the left board |
 
-## Pogo pinout (mirror-safe)
+## Pogo pinout (6-pin)
 
-| Pin | Signal | If the connector is snapped on flipped, it lands on |
-|---|---|---|
-| 1 | GND | 8 (GND) |
-| 2 | SCK | 7 (not connected) |
-| 3 | MOSI | 6 (MISO, both through 330 Ω) |
-| 4 | 5 V | 5 (5 V) |
-| 5 | 5 V | 4 (5 V) |
-| 6 | MISO | 3 (MOSI, both through 330 Ω) |
-| 7 | not connected | 2 |
-| 8 | GND | 1 (GND) |
+| Pin | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Signal | GND | SCK | MOSI | MISO | 5 V | GND |
 
-Easiest wiring: run **one** red and **one** black wire down the cable. At the pogo, jumper **4↔5** and **1↔8**.
+Put a **paint dot** on the pin-1 end of both halves.
+
+**If it's snapped on backwards:** GND still meets GND, and MOSI/MISO just swap. But the left's 5 V lands on the right
+Black Pill's SCK pin. The **1 kΩ resistors at the right end** limit that to a safe couple of mA. The right half stays dead
+until you flip the connector back, and nothing is damaged. Don't skip them.
+
+Easiest wiring: one black wire down the cable to pin 1, plus a short jumper **1↔6** at the pogo.
+
+(An 8-pin connector can be wired fully mirror-safe instead: 1 GND, 2 SCK, 3 MOSI, 4 5V, 5 5V, 6 MISO, 7 nc, 8 GND.)
 
 ## Left half
 
@@ -54,13 +56,13 @@ Easiest wiring: run **one** red and **one** black wire down the cable. At the po
 ![Right half wiring](images/pogo_right.png)
 
 - **J1:** pin 1 ← AMS1117 VOUT; 3/4/5/6 → Black Pill B12/B13/B14/B15; 8/10/12 → A0/A1/A2; 13 → GND. Leave 2, 7, 9, 11 and 14 empty.
-- **Pogo:** 1+8 → GND (Black Pill, AMS1117, J1-13); 2 → A5; 3 → A7; 6 → A6; 4+5 → Black Pill **5V** pin and AMS1117 **VIN**.
+- **Pogo:** 1+6 → GND (Black Pill, AMS1117, J1-13); 2 → 1 kΩ → A5; 3 → 1 kΩ → A7; 4 → 1 kΩ → A6; 5 → Black Pill **5V** pin and AMS1117 **VIN**.
 - **Never** connect the Black Pill's 3V3 pin to the AMS1117 or J1 pin 1.
 - Keep the pogo magnets **2–3 cm from the nearest key**.
 
 ## Checks (unplugged, Ω mode)
 - Cable 5 V to GND: not near 0 (it may climb because of the cap).
-- Each data wire, J3 pin to pogo pin: about 330 Ω.
+- Each data wire, J3 pin to pogo pin: about 330 Ω. Right end, pogo pad to Black Pill pin: about 1 kΩ.
 - Right J1 pin 1 to GND: not near 0. Right Black Pill 3V3 to J1 pin 1: open (OL).
 
 ## Bring-up
