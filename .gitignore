@@ -1,0 +1,8 @@
+build/
+*.o
+*.elf
+*.map
+firmware/hosttest/t
+*-backups/
+*.kicad_prl
+fp-info-cache
