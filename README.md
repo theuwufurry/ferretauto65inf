@@ -61,4 +61,4 @@ docs/                    FB1 fix, shopping list, images
 - **TinyUSB**: MIT license (`firmware/lib/tinyusb/LICENSE`).
 - **STM32 HAL / CMSIS**: ST BSD-3-Clause / Apache-2.0 (`firmware/lib/Drivers/*/LICENSE.txt`).
 - **Artwork** (the ferret art, the "ferret auto 65 inf" name/lettering, and the art in the PCB/plate files and renders):
-  © Theuwufurry, **all rights reserved**. See [`ART_LICENSE.md`](ART_LICENSE.md).
+  © Theuwufurry, **personal, non-commercial use only**. See [`ART_LICENSE.md`](ART_LICENSE.md).
