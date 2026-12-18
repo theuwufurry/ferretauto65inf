@@ -79,3 +79,6 @@ The right half counts as connected while good frames keep arriving (last one wit
 
 ## Going back
 Flash `firmware/bin/split65.bin` on the left and rewire the analog cable.
+
+
+## I do not recommend this mod as you should just redesign it 
