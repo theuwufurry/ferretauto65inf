@@ -1,6 +1,6 @@
-# Artwork license: All Rights Reserved
+# Artwork license: personal use only
 
-Copyright © 2026 Theuwufurry. All rights reserved.
+Copyright © 2026 Theuwufurry. All rights reserved, except for the personal use allowed below.
 
 ## What this covers ("the Artwork")
 
@@ -13,21 +13,28 @@ Copyright © 2026 Theuwufurry. All rights reserved.
   - renders and preview images that show the art (`docs/images/split65_preview_*.png`,
     `docs/images/split65_with_plates_render.png`, `hardware/plates/*preview*.png`, `*render*.png`).
 
-## What is not allowed without written permission
+## You may (personal, non-commercial use)
 
-You may not copy, reproduce, modify, adapt, distribute, publish, display, sell, or make products with the
-Artwork (including printing it on PCBs, plates, cases, keycaps, stickers or merch),
-except where the law allows it without permission.
+- Build keyboards **for yourself** from these files with the Artwork on them.
+- Give a keyboard you built to a friend as a gift (no money involved).
+- Post photos and videos of your own build, with credit to Theuwufurry.
+- Fork or download this repository, as long as this file stays included and the Artwork isn't changed.
 
-## What is allowed
+## You may not, without written permission
 
-- Viewing the Artwork on GitHub.
-- If you want to build boards from these files, **remove the art** from the silkscreen and plates first, or ask for permission.
+- Sell, or use for any commercial purpose, anything with the Artwork on it: boards, plates, kits, cases, keycaps,
+  stickers, prints, merch, or group buys.
+- Use the Artwork outside this keyboard project, or on another product.
+- Modify the Artwork, or present it as your own.
+- Remove or hide the credit to Theuwufurry.
+
+If you want to sell boards made from this project, **remove the Artwork** from the silkscreen and plates first,
+or ask for permission.
 
 ## Everything else in this repository
 
 This file only covers the Artwork. The firmware, schematics and PCB layout are based on
-[Macrolev](https://github.com/heiso/macrolev) by heiso and carry their own terms. See the "Credits and licenses" section in `README.md`.
+[Macrolev](https://github.com/heiso/macrolev) by heiso and carry their own terms. See "Credits and licenses" in `README.md`.
 Third-party libraries in `firmware/lib/` keep their own licenses.
 
 ## Contact
