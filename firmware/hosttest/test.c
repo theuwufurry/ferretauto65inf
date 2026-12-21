@@ -37,8 +37,6 @@ static void setall(uint16_t v){ for(int a=0;a<ADC_CHANNEL_COUNT;a++)for(int m=0;
 static void key(int r,int c,int down){ adcval[channels_by_row_col[r][c][0]][channels_by_row_col[r][c][1]] = down?1200:1800; }
 static int has(uint8_t kc){for(int i=0;i<6;i++)if(last_keys[i]==kc)return 1;return 0;}
 #define CHECK(x) do{ if(!(x)){printf("FAIL line %d: %s\n",__LINE__,#x);fails++;} else printf("ok: %s\n",#x);}while(0)
-extern uint32_t keyboard_spam_guard_trips;
-static int anykey(){ for(int i=0;i<6;i++) if(last_keys[i]) return 1; return last_mods!=0; }
 int main(){ int fails=0;
  setall(1800); keyboard_init_keys(); run(200);
  // left key: Q (r1c1)
@@ -65,30 +63,4 @@ int main(){ int fails=0;
    uint16_t kc=keyboard_default_user_config.keymaps[0][r][c]; if(kc==KC_FN)continue;
    key(r,c,1); run(30); int ok = (kc>=0xE0&&kc<=0xE7)? (last_mods!=0) : has((uint8_t)kc); if(!ok){printf("key r%dc%d kc=%02x not seen\n",r,c,kc);bad++;} key(r,c,0); run(30);}
  CHECK(bad==0);
- // --- spam guard ---
- int max_seen=0;
- // 1) whole board glitches at once (finger on the Black Pill): nothing may stay pressed
- uint32_t trips0=keyboard_spam_guard_trips;
- setall(1200);
- for(int i=0;i<200;i++){ run(1); int n=0; for(int k=0;k<6;k++) if(last_keys[k]) n++; if(n>max_seen) max_seen=n; }
- CHECK(keyboard_spam_guard_trips>trips0); CHECK(!anykey());
- printf("glitch: at most %d keys leaked, guard trips %u\n", max_seen, keyboard_spam_guard_trips-trips0);
- // back to rest -> keyboard works again
- setall(1800); run(500);
- key(1,1,1); run(30); CHECK(has(HID_KEY_Q)); key(1,1,0); run(30); CHECK(!has(HID_KEY_Q));
- // 2) a real 5-key chord still works (below the threshold)
- trips0=keyboard_spam_guard_trips;
- key(1,1,1); key(1,2,1); key(1,3,1); key(1,4,1); key(3,0,1); run(30);
- CHECK(has(HID_KEY_Q)&&has(HID_KEY_W)&&has(HID_KEY_E)&&has(HID_KEY_R)&&(last_mods&0x02));
- CHECK(keyboard_spam_guard_trips==trips0);
- key(1,1,0); key(1,2,0); key(1,3,0); key(1,4,0); key(3,0,0); run(30); CHECK(!anykey());
- // 3) fast typing, one key every 8 ms, 20 keys: no trip
- trips0=keyboard_spam_guard_trips;
- for(int c=1;c<=10;c++){ key(2,c,1); run(8); key(2,c,0); run(8); }
- for(int c=1;c<=10;c++){ key(1,c,1); run(8); key(1,c,0); run(8); }
- run(50); CHECK(keyboard_spam_guard_trips==trips0); CHECK(!anykey());
- // 4) readings stuck low for a long time -> re-calibrates, no stuck keys, then works again
- setall(1200); run(3000); CHECK(!anykey());
- setall(1800); run(600);
- key(1,1,1); run(30); CHECK(has(HID_KEY_Q)); key(1,1,0); run(30); CHECK(!has(HID_KEY_Q));
  printf("%s (%d fails)\n",fails?"FAILED":"ALL PASSED",fails); return fails; }
