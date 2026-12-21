@@ -6,6 +6,7 @@
 |---|---|
 | `bin/split65.bin` / `.hex` | keyboard firmware (normal build) |
 | `bin/split65_test.bin` | hardware tester (shows up as a serial port, not a keyboard) |
+| `bin/split65_protected.bin` / `.hex` | keyboard firmware with extra protection: if 6+ keys fire within 20 ms (a glitch), every key is released; if a right-half sensor line drops out (loose cable), the right half switches off at once instead of spamming keys. Use this one if moving the halves or touching the board causes stray keys. |
 
 ## Flash (STM32CubeProgrammer)
 1. Hold BOOT0, tap NRST, release BOOT0. The board shows up as "STM32 BOOTLOADER".
