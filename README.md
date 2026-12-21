@@ -51,8 +51,9 @@ docs/                    FB1 fix, shopping list, images
 2. **Check the left board:** with the Black Pill out, measure C3 and C2 to GND in Ω mode. A reading near 0 means it needs the [FB1 fix](docs/fb1-short-fix.md).
 3. **Flash the tester** (`firmware/bin/split65_test.bin`), open
    <https://googlechromelabs.github.io/serial-terminal/>, and check every key: about 2000 at rest, noise under 15.
-4. **Flash the keyboard firmware** (`firmware/bin/split65.bin`). Steps: [`firmware/README.md`](firmware/README.md).
-5. Configure actuation / rapid trigger at <https://heiso.github.io/macrolev/>.
+4. **Connect the halves:** J3 ↔ J1 straight through. Cable options: [`docs/analog-cable.md`](docs/analog-cable.md).
+5. **Flash the keyboard firmware** (`firmware/bin/split65.bin`). Steps: [`firmware/README.md`](firmware/README.md).
+6. Configure actuation / rapid trigger at <https://heiso.github.io/macrolev/>.
 
 ## Credits and licenses
 
