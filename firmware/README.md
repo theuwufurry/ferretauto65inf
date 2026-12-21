@@ -42,6 +42,11 @@ The base layer is a standard 65% layout, with **Esc** at top-left and **Fn** whe
 - Press every key fully once so it learns its bottom-out depth.
 - If no key does anything, the magnet polarity is reversed for your switches. Toggle "reverse magnet pole" in the web configurator.
 
+## Right-half detection
+The right half counts as connected when **either** the DETECT wire (left J3 pin 14) is pulled to GND by the right board,
+**or** AOUT2/AOUT3 show real sensor levels (average above 400). With the cable unplugged, R1/R2/R3 (100k) on the left
+board pull AOUT2–4 to about 0, so the right half switches off cleanly even without a working DETECT wire.
+
 ## Hardware tester
 Flash `bin/split65_test.bin` the same way. Then open <https://googlechromelabs.github.io/serial-terminal/> in Chrome and connect to it.
 It shows the clock and crystal status, a mux-pin check, DETECT, VDDA, a voltmeter on J5 (PA0/PA1/PA2/PB1), and a live 5×16 grid of

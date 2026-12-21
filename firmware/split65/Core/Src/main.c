@@ -439,8 +439,41 @@ void keyboard_mux_settle() {
   }
 }
 
+// Right half detection: DETECT (PB0) pulled low by the right half, OR real sensor
+// levels on AOUT2/AOUT3. With the cable unplugged, R1/R2 (100k) on the left board
+// pull AOUT2/AOUT3 to ~0, so a missing or broken DETECT wire no longer matters.
+#define RIGHT_HALF_ANALOG_MIN 400
+#define RIGHT_HALF_ANALOG_CHECK_MS 10
+
+static uint8_t right_half_analog_present = 0;
+static uint32_t right_half_analog_checked_at = 0;
+
+static uint8_t right_half_analog_check() {
+  static const uint8_t sample_amux[] = {0, 5, 10, 15};
+  uint32_t sum = 0, count = 0;
+  for (uint8_t i = 0; i < sizeof(sample_amux); i++) {
+    keyboard_select_amux(sample_amux[i]);
+    keyboard_mux_settle();
+    for (uint8_t adc = RIGHT_HALF_FIRST_ADC_CHANNEL; adc < RIGHT_HALF_FIRST_ADC_CHANNEL + 2; adc++) {
+      keyboard_select_adc(adc);
+      sum += keyboard_read_adc();
+      keyboard_close_adc();
+      count++;
+    }
+  }
+  return (sum / count) > RIGHT_HALF_ANALOG_MIN;
+}
+
 uint8_t keyboard_is_right_half_connected() {
-  return HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0) == GPIO_PIN_RESET;
+  if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0) == GPIO_PIN_RESET) {
+    return 1;
+  }
+  uint32_t now = HAL_GetTick();
+  if (now - right_half_analog_checked_at >= RIGHT_HALF_ANALOG_CHECK_MS) {
+    right_half_analog_checked_at = now;
+    right_half_analog_present = right_half_analog_check();
+  }
+  return right_half_analog_present;
 }
 
 void keyboard_select_adc(uint8_t adc_channel) {
