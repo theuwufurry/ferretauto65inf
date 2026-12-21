@@ -47,6 +47,11 @@ The right half counts as connected when **either** the DETECT wire (left J3 pin 
 **or** AOUT2/AOUT3 show real sensor levels (average above 400). With the cable unplugged, R1/R2/R3 (100k) on the left
 board pull AOUT2–4 to about 0, so the right half switches off cleanly even without a working DETECT wire.
 
+## Spam guard
+If 6 or more keys trigger within 20 ms (a finger on the Black Pill, board flex, a loose socket), the firmware treats it
+as a glitch: it releases every key and ignores input until all keys have been back at rest for 300 ms. If readings stay
+off for 2 s, it re-calibrates every key from the current levels. A real chord of up to 5 keys, and fast typing, are not affected.
+
 ## Hardware tester
 Flash `bin/split65_test.bin` the same way. Then open <https://googlechromelabs.github.io/serial-terminal/> in Chrome and connect to it.
 It shows the clock and crystal status, a mux-pin check, DETECT, VDDA, a voltmeter on J5 (PA0/PA1/PA2/PB1), and a live 5×16 grid of

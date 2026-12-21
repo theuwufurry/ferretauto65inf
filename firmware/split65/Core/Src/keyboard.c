@@ -280,12 +280,105 @@ void update_key_actuation(struct key *key) {
   }
 }
 
+
+// MARK: spam guard
+// If many keys trigger at almost the same moment (finger on the Black Pill, board flex,
+// a loose socket...), treat it as a glitch: release everything and ignore keys until all
+// of them are back at rest for SPAM_QUIET_MS. If they never settle, re-calibrate.
+#define SPAM_NEW_KEYS 6
+#define SPAM_WINDOW_MS 20
+#define SPAM_QUIET_MS 300
+#define SPAM_RECALIBRATE_MS 2000
+
+static uint32_t spam_trigger_times[SPAM_NEW_KEYS] = {0};
+static uint8_t spam_trigger_index = 0;
+static uint8_t spam_trigger_filled = 0;
+static uint8_t spam_guard_active = 0;
+static uint8_t spam_guard_busy = 0;
+static uint32_t spam_guard_since = 0;
+static uint32_t spam_guard_quiet_since = 0;
+uint32_t keyboard_spam_guard_trips = 0;
+
+static void spam_guard_trip(uint32_t now) {
+  spam_guard_active = 1;
+  spam_guard_since = now;
+  spam_guard_quiet_since = now;
+  spam_trigger_filled = 0;
+  keyboard_spam_guard_trips++;
+  for (uint8_t a = 0; a < ADC_CHANNEL_COUNT; a++) {
+    for (uint8_t m = 0; m < AMUX_CHANNEL_COUNT; m++) {
+      struct key *key = &keyboard_keys[a][m];
+      if (!key->is_enabled) {
+        continue;
+      }
+      if (key->actuation.status == STATUS_TRIGGERED) {
+        hid_release_key(key, _BASE_LAYER);
+      } else if (key->actuation.status == STATUS_TAP) {
+        hid_release_key(key, _TAP_LAYER);
+      }
+      key->actuation.status = STATUS_RESET;
+      key->actuation.direction_changed_point = 0;
+    }
+  }
+}
+
+static void spam_guard_note_trigger(uint32_t now) {
+  spam_trigger_times[spam_trigger_index] = now;
+  spam_trigger_index = (spam_trigger_index + 1) % SPAM_NEW_KEYS;
+  if (spam_trigger_filled < SPAM_NEW_KEYS) {
+    spam_trigger_filled++;
+  }
+  // spam_trigger_index now points at the oldest of the last SPAM_NEW_KEYS triggers
+  if (spam_trigger_filled == SPAM_NEW_KEYS && now - spam_trigger_times[spam_trigger_index] <= SPAM_WINDOW_MS) {
+    spam_guard_trip(now);
+  }
+}
+
+static void spam_guard_end_of_scan(uint32_t now) {
+  if (!spam_guard_active) {
+    return;
+  }
+  if (spam_guard_busy) {
+    spam_guard_quiet_since = now;
+  }
+  if (now - spam_guard_quiet_since >= SPAM_QUIET_MS) {
+    spam_guard_active = 0;
+    return;
+  }
+  if (now - spam_guard_since >= SPAM_RECALIBRATE_MS) {
+    // Readings never came back to rest: take the current levels as the new baseline
+    for (uint8_t a = 0; a < ADC_CHANNEL_COUNT; a++) {
+      for (uint8_t m = 0; m < AMUX_CHANNEL_COUNT; m++) {
+        if (keyboard_keys[a][m].is_enabled) {
+          reset_key_runtime(&keyboard_keys[a][m]);
+        }
+      }
+    }
+    spam_guard_active = 0;
+  }
+}
+
+static uint8_t is_pressed_status(uint8_t status) {
+  return status == STATUS_TRIGGERED || status == STATUS_MIGHT_BE_TAP;
+}
+
 void update_key(struct key *key) {
   if (!update_key_state(key)) {
     return;
   }
 
+  if (spam_guard_active) {
+    if (key->state.distance_8bits >= key->actuation.reset_offset) {
+      spam_guard_busy = 1;
+    }
+    return;
+  }
+
+  uint8_t was_pressed = is_pressed_status(key->actuation.status);
   update_key_actuation(key);
+  if (!was_pressed && is_pressed_status(key->actuation.status)) {
+    spam_guard_note_trigger(keyboard_get_time());
+  }
 }
 
 void keyboard_init_keys() {
@@ -334,6 +427,7 @@ static void update_right_half() {
 void keyboard_task() {
   uint32_t started_at = keyboard_get_time();
   key_triggered = 0;
+  spam_guard_busy = 0;
 
   update_right_half();
 
@@ -359,7 +453,7 @@ void keyboard_task() {
   // If a key might be tap and a non tap key has been triggered, then the might be tap key is a normal trigger
   for (uint8_t amux_channel = 0; amux_channel < AMUX_CHANNEL_COUNT; amux_channel++) {
     for (uint8_t adc_channel = 0; adc_channel < ADC_CHANNEL_COUNT; adc_channel++) {
-      if (keyboard_keys[adc_channel][amux_channel].is_enabled == 0 || keyboard_keys[adc_channel][amux_channel].actuation.status != STATUS_MIGHT_BE_TAP ||
+      if (spam_guard_active || keyboard_keys[adc_channel][amux_channel].is_enabled == 0 || keyboard_keys[adc_channel][amux_channel].actuation.status != STATUS_MIGHT_BE_TAP ||
           (adc_channel >= RIGHT_HALF_FIRST_ADC_CHANNEL && !right_half_connected)) {
         continue;
       }
@@ -378,6 +472,8 @@ void keyboard_task() {
       }
     }
   }
+
+  spam_guard_end_of_scan(keyboard_get_time());
 
   keyboard_last_cycle_duration = keyboard_get_time() - started_at;
 }
